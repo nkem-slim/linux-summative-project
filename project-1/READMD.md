@@ -261,3 +261,87 @@ exit_group(0)                           = ?
 `exit_group()` is called once `main()` returns 0. It terminates the entire process (all threads, though this program is single-threaded) and
 reports exit status 0 back to the shell, matching our `return 0;` in `main()`.
 `exit_group()` is called once `main()` returns 0. It terminates the entire process (all threads, though this program is single-threaded) and reports exit status 0 back to the shell, matching our `return 0;` in `main()`.
+
+
+### Part D: Debugging and Memory Inspection Using `gdb`
+
+Compiled with: `gcc -Wall -O0 -g -fno-inline -o program_debug program.c`
+
+**Q1 - Breakpoints at _start, main(), and one user-defined function:**
+\`\`\`
+(gdb) break _start
+Breakpoint 1 at 0x10e0
+(gdb) break main
+Breakpoint 2 at 0x15a7: file program.c, line 89.
+(gdb) break create_transaction
+Breakpoint 3 at 0x11d5: file program.c, line 26.
+(gdb) run
+Breakpoint 1.2, 0x00007ffff7fe32c0 in _start () from /lib64/ld-linux-x86-64.so.2
+\`\`\`
+`break _start` matched the symbol in two places: `1.1` in `program_debug` itself, and `1.2` in the dynamic linker `/lib64/ld-linux-x86-64.so.2`.
+Since this is a dynamically linked executable, the kernel transfers control to the interpreter's `_start` first (to load shared libraries), so `1.2` is hit before our own program's entry point:
+\`\`\`
+(gdb) continue
+Breakpoint 1.1, 0x00005555555550e0 in _start ()
+\`\`\`
+
+
+Helpful screenshot for the above: ![obj dump output](screenshots/obj-dump.png)
+
+
+**Q2 - Call stack during execution:**
+\`\`\`
+(gdb) continue
+Breakpoint 2, main () at program.c:89
+(gdb) bt
+#0  main () at program.c:89
+
+(gdb) continue
+Breakpoint 3, create_transaction () at program.c:26
+(gdb) bt
+#0  create_transaction () at program.c:26
+#1  0x00005555555555bb in main () at program.c:90
+\`\`\`
+At `main()`, the stack has a single frame. Once `create_transaction()` is called, `bt` shows two frames: frame `#0` (the current function, `create_transaction`) and frame `#1` (its caller, `main`, with the return address `0x5555555555bb` into `main` at line 90 — the call site).
+
+**Q3 - Inspecting global, heap, and local memory:**
+
+Global variable:
+\`\`\`
+(gdb) print starting_balance
+$1 = 100000
+\`\`\`
+
+Local (stack) variables inside `create_transaction()`:
+\`\`\`
+(gdb) print ids
+$2 = {1, 2, 3, 4, 5}
+(gdb) print i
+$3 = 0
+\`\`\`
+
+Dynamically allocated (heap) transaction records, inspected after `create_transaction()` returns and `main()` stores the pointer:
+\`\`\`
+(gdb) finish
+Value returned is $4 = (Transaction *) 0x555555559010
+(gdb) print transactions[0]
+$5 = {id = 1, amount = 700, transaction_type = DEPOSIT}
+(gdb) print transactions[1]
+$6 = {id = 2, amount = 12500.5, transaction_type = WITHDRAWAL}
+(gdb) print transactions[2]
+$7 = {id = 3, amount = 2500, transaction_type = DEPOSIT}
+(gdb) print transactions[3]
+$8 = {id = 4, amount = 7500, transaction_type = WITHDRAWAL}
+(gdb) print transactions[4]
+$9 = {id = 5, amount = 4750.5, transaction_type = DEPOSIT}
+\`\`\`
+
+**Q4 - Differences between stack, heap, and global memory:**
+
+- **Global memory** - `starting_balance` is allocated once, for the entire lifetime of the program, in the `.data` section (Part B, Q2).
+  It is accessible from any function without being passed as a parameter, which is why `print starting_balance` worked from inside `create_transaction()` with no special setup.
+
+- **Stack memory** - `ids`, `amounts`, `types`, and `i` are local variables inside `create_transaction()`. They live in that function's stack frame, are created when the function is entered and destroyed the moment it returns (`finish` dropped us back into `main`'s frame, after which those variables are no longer in scope). Each nested call adds a new frame on top (seen in the `bt` output: frame `#0` on top of frame `#1`).
+
+- **Heap memory** - the `Transaction` array returned by `create_transaction()` was allocated with `malloc()` at runtime, at address `0x555555559010` — a region separate from both the stack and
+the global `.data`/`.bss` sections. Unlike stack memory, it survives after `create_transaction()` returns (its pointer is still valid in `main()`, letting us read `transactions[0..4]`), and it must be explicitly released with `free()`, which our `main()` does before returning.
