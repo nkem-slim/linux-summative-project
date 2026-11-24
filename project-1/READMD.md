@@ -169,3 +169,95 @@ This is why each `.plt.sec` stub is just a direct `jmp` through the GOT, with no
 (Without `BIND_NOW`, GCC's default is *lazy* binding: the first call to a function like `printf` would jump to a resolver in `.plt[0]`, which calls into `ld.so` to look up the symbol and patch the GOT entry; every call after that first one jumps straight to the resolved address. The older-style stubs with `push $n; jmp 1020` seen in the plain `.plt` section at `0x1020` are the lazy-binding form - unused at runtime here because `BIND_NOW` forces eager resolution instead.)
 
 In short: `.text` -> `.plt.sec` stub -> `.got` entry -> real function in `libc.so.6`, with the address in `.got` supplied by `ld.so` using the relocation metadata (`JMPREL`, `RELA`, `PLTGOT`) from the dynamic section.
+
+
+### Part C: Dynamic Analysis Using strace
+
+  Full output: [strace-output.txt](strace-output.txt)
+
+  **Q1/Q2 - Syscalls observed, classified by category:**
+
+  | Syscall | Category | Purpose |
+  |---|---|---|
+  | `execve("./program", ...)` | Program startup | Loads and starts the program image |
+  | `openat(... "/usr/lib/.../libc.so.6" ...)` | Program startup | Opens the shared C library to load it |
+  | `mmap(NULL, 2231696, PROT_READ, ...)` | Program startup | Maps libc.so.6's code/data into memory |
+  | `arch_prctl(ARCH_SET_FS, ...)` | Program startup | Sets up thread-local storage before `main()` runs |
+  | `brk(0x5f4390635000)` | Memory management | Extends the heap - backs our `malloc()` call |
+  | `mmap(NULL, 8192, ...MAP_ANONYMOUS...)` | Memory management | Anonymous memory used internally by the dynamic linker/libc |
+  | `write(1, "Transaction Report Display\n", 27)` | Input/output | Terminal output produced by `puts()`/`printf()` |
+  | `write(1, "Total Deposits: 7950.50\n", 24)` | Input/output | Terminal output produced by `printf()` |
+  | `exit_group(0)` | Program termination | Terminates the process after `main()` returns |
+
+  (Also present: `openat`/`read`/`fstat`/`close` on `/etc/ld.so.cache` and
+  `libc.so.6` - all part of program startup / dynamic linking.)
+
+**Q3 - How malloc() and printf() relate to the syscalls observed:**
+
+Neither `malloc()` nor `printf()` is itself a syscall - both are library functions in `libc` that wrap syscalls:
+
+- `malloc()` asks glibc's allocator for memory. For a small request like ours (`malloc(60)` in `create_transaction()`), glibc typically already has enough space in its heap arena after the initial setup, but here we can see it grow the heap with:
+  \`\`\`
+  brk(NULL)                 = 0x5f4390614000   # query current break
+  brk(0x5f4390635000)       = 0x5f4390635000   # extend heap for our malloc(60)
+  \`\`\`
+  (Larger allocations instead use `mmap()`; small ones use `brk`/`sbrk`.)
+
+- `printf()`/`puts()` format text into an internal stdio buffer and only trigger an actual syscall when that buffer is flushed - one `write()` per call here, since each of our print statements ends with `\n` and stdout is line-buffered. Example:
+  \`\`\`
+  write(1, "Total Deposits: 7950.50\n", 24) = 24
+  \`\`\`
+  This is the direct result of our `printf("Total Deposits: %.2f\n", total_deposits);` call in `print_report()`.
+
+**Q4 - Syscall associated with program termination:**
+\`\`\`
+exit_group(0)                           = ?
++++ exited with 0 +++
+\`\`\`
+
+
+### Part C: Dynamic Analysis Using strace
+
+Full output: [strace-output.txt](strace-output.txt)
+
+
+**Q1 - At least five distinct syscalls observed during execution:**
+- execve
+- brk
+- mmap
+- openat
+- write
+- exit_group
+
+**Q2 - Classification of system calls observed into categories:**
+- Program startup: execve, openat (opens libc.so.6), mmap (maps libc into memory), arch_prctl (sets up thread-local storage before main())
+- Memory management: brk (extends the heap - backs our malloc() call), mmap (anonymous memory used internally by the dynamic linker/libc)
+- Input/output: write (terminal output produced by printf()/puts())
+- Program termination: exit_group (ends the process after main() returns)
+
+
+**Q3 - How malloc() and printf() relate to the syscalls observed:**
+
+Neither `malloc()` nor `printf()` is itself a syscall - both are library functions in `libc` that wrap syscalls:
+
+- `malloc()` asks glibc's allocator for memory. For a small request like ours (`malloc(60)` in `create_transaction()`), glibc typically already has enough space in its heap arena after the initial setup, but here we can see it grow the heap with:
+  \`\`\`
+  brk(NULL)                 = 0x5f4390614000   # query current break
+  brk(0x5f4390635000)       = 0x5f4390635000   # extend heap for our malloc(60)
+  \`\`\`
+  (Larger allocations instead use `mmap()`; small ones use `brk`/`sbrk`.)
+
+- `printf()`/`puts()` format text into an internal stdio buffer and only trigger an actual syscall when that buffer is flushed - one `write()` per call here, since each of our print statements ends with `\n` and stdout is line-buffered. Example:
+  \`\`\`
+  write(1, "Total Deposits: 7950.50\n", 24) = 24
+  \`\`\`
+  This is the direct result of our `printf("Total Deposits: %.2f\n", total_deposits);` call in `print_report()`.
+
+**Q4 - Syscall associated with program termination:**
+\`\`\`
+exit_group(0)                           = ?
++++ exited with 0 +++
+\`\`\`
+`exit_group()` is called once `main()` returns 0. It terminates the entire process (all threads, though this program is single-threaded) and
+reports exit status 0 back to the shell, matching our `return 0;` in `main()`.
+`exit_group()` is called once `main()` returns 0. It terminates the entire process (all threads, though this program is single-threaded) and reports exit status 0 back to the shell, matching our `return 0;` in `main()`.

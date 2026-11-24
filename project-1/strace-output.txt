@@ -1,0 +1,46 @@
+execve("./program", ["./program"], 0x7ffd7b551df0 /* 80 vars */) = 0
+brk(NULL)                               = 0x5f4390614000
+mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x73c7832cd000
+access("/etc/ld.so.preload", R_OK)      = -1 ENOENT (No such file or directory)
+openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=119919, ...}) = 0
+mmap(NULL, 119919, PROT_READ, MAP_PRIVATE, 3, 0) = 0x73c7832af000
+close(3)                                = 0
+openat(AT_FDCWD, "/usr/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0 \250\2\0\0\0\0\0"..., 832) = 832
+pread64(3, "\6\0\0\0\4\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0"..., 840, 64) = 840
+fstat(3, {st_mode=S_IFREG|0755, st_size=2190608, ...}) = 0
+pread64(3, "\6\0\0\0\4\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0"..., 840, 64) = 840
+mmap(NULL, 2231696, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x73c783000000
+mmap(0x73c783028000, 1671168, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x28000) = 0x73c783028000
+mmap(0x73c7831c0000, 319488, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1c0000) = 0x73c7831c0000
+mmap(0x73c78320e000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x20e000) = 0x73c78320e000
+mmap(0x73c783214000, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x73c783214000
+close(3)                                = 0
+mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x73c7832ac000
+arch_prctl(ARCH_SET_FS, 0x73c7832ac740) = 0
+set_tid_address(0x73c7832acd68)         = 1301841
+set_robust_list(0x73c7832aca20, 24)     = 0
+rseq(0x73c7832ac680, 0x21, 0, 0x53053053) = 0
+mprotect(0x73c78320e000, 16384, PROT_READ) = 0
+mprotect(0x5f4383ff5000, 4096, PROT_READ) = 0
+mprotect(0x73c783312000, 8192, PROT_READ) = 0
+prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+getrandom("\xa7\xcd\x84\x5a\x6d\x40\xfc\xef", 8, GRND_NONBLOCK) = 8
+munmap(0x73c7832af000, 119919)          = 0
+brk(NULL)                               = 0x5f4390614000
+brk(0x5f4390635000)                     = 0x5f4390635000
+fstat(1, {st_mode=S_IFCHR|0600, st_rdev=makedev(0x88, 0xb), ...}) = 0
+write(1, "Transaction Report Display\n", 27) = 27
+write(1, "---------------------------\n", 28) = 28
+write(1, "ID: 1, AMount: 700.00, Type: Dep"..., 37) = 37
+write(1, "ID: 2, AMount: 12500.50, Type: W"..., 42) = 42
+write(1, "ID: 3, AMount: 2500.00, Type: De"..., 38) = 38
+write(1, "ID: 4, AMount: 7500.00, Type: Wi"..., 41) = 41
+write(1, "ID: 5, AMount: 4750.50, Type: De"..., 38) = 38
+write(1, "-----------------------\n", 24) = 24
+write(1, "Total Deposits: 7950.50\n", 24) = 24
+write(1, "Total Withdrawals: 20000.50\n", 28) = 28
+write(1, "Final balance: 87950.00\n", 24) = 24
+exit_group(0)                           = ?
++++ exited with 0 +++
