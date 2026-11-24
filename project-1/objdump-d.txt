@@ -1,0 +1,437 @@
+
+program:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+0000000000001000 <.init>:
+    1000:	f3 0f 1e fa          	endbr64
+    1004:	48 83 ec 08          	sub    $0x8,%rsp
+    1008:	48 8b 05 d9 2f 00 00 	mov    0x2fd9(%rip),%rax        # 3fe8 <malloc@plt+0x2f18>
+    100f:	48 85 c0             	test   %rax,%rax
+    1012:	74 02                	je     1016 <__cxa_finalize@plt-0x6a>
+    1014:	ff d0                	call   *%rax
+    1016:	48 83 c4 08          	add    $0x8,%rsp
+    101a:	c3                   	ret
+
+Disassembly of section .plt:
+
+0000000000001020 <.plt>:
+    1020:	ff 35 7a 2f 00 00    	push   0x2f7a(%rip)        # 3fa0 <malloc@plt+0x2ed0>
+    1026:	ff 25 7c 2f 00 00    	jmp    *0x2f7c(%rip)        # 3fa8 <malloc@plt+0x2ed8>
+    102c:	0f 1f 40 00          	nopl   0x0(%rax)
+    1030:	f3 0f 1e fa          	endbr64
+    1034:	68 00 00 00 00       	push   $0x0
+    1039:	e9 e2 ff ff ff       	jmp    1020 <__cxa_finalize@plt-0x60>
+    103e:	66 90                	xchg   %ax,%ax
+    1040:	f3 0f 1e fa          	endbr64
+    1044:	68 01 00 00 00       	push   $0x1
+    1049:	e9 d2 ff ff ff       	jmp    1020 <__cxa_finalize@plt-0x60>
+    104e:	66 90                	xchg   %ax,%ax
+    1050:	f3 0f 1e fa          	endbr64
+    1054:	68 02 00 00 00       	push   $0x2
+    1059:	e9 c2 ff ff ff       	jmp    1020 <__cxa_finalize@plt-0x60>
+    105e:	66 90                	xchg   %ax,%ax
+    1060:	f3 0f 1e fa          	endbr64
+    1064:	68 03 00 00 00       	push   $0x3
+    1069:	e9 b2 ff ff ff       	jmp    1020 <__cxa_finalize@plt-0x60>
+    106e:	66 90                	xchg   %ax,%ax
+    1070:	f3 0f 1e fa          	endbr64
+    1074:	68 04 00 00 00       	push   $0x4
+    1079:	e9 a2 ff ff ff       	jmp    1020 <__cxa_finalize@plt-0x60>
+    107e:	66 90                	xchg   %ax,%ax
+
+Disassembly of section .plt.got:
+
+0000000000001080 <__cxa_finalize@plt>:
+    1080:	f3 0f 1e fa          	endbr64
+    1084:	ff 25 6e 2f 00 00    	jmp    *0x2f6e(%rip)        # 3ff8 <malloc@plt+0x2f28>
+    108a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+Disassembly of section .plt.sec:
+
+0000000000001090 <free@plt>:
+    1090:	f3 0f 1e fa          	endbr64
+    1094:	ff 25 16 2f 00 00    	jmp    *0x2f16(%rip)        # 3fb0 <malloc@plt+0x2ee0>
+    109a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+00000000000010a0 <puts@plt>:
+    10a0:	f3 0f 1e fa          	endbr64
+    10a4:	ff 25 0e 2f 00 00    	jmp    *0x2f0e(%rip)        # 3fb8 <malloc@plt+0x2ee8>
+    10aa:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+00000000000010b0 <__stack_chk_fail@plt>:
+    10b0:	f3 0f 1e fa          	endbr64
+    10b4:	ff 25 06 2f 00 00    	jmp    *0x2f06(%rip)        # 3fc0 <malloc@plt+0x2ef0>
+    10ba:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+00000000000010c0 <printf@plt>:
+    10c0:	f3 0f 1e fa          	endbr64
+    10c4:	ff 25 fe 2e 00 00    	jmp    *0x2efe(%rip)        # 3fc8 <malloc@plt+0x2ef8>
+    10ca:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+00000000000010d0 <malloc@plt>:
+    10d0:	f3 0f 1e fa          	endbr64
+    10d4:	ff 25 f6 2e 00 00    	jmp    *0x2ef6(%rip)        # 3fd0 <malloc@plt+0x2f00>
+    10da:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+Disassembly of section .text:
+
+00000000000010e0 <.text>:
+    10e0:	f3 0f 1e fa          	endbr64
+    10e4:	31 ed                	xor    %ebp,%ebp
+    10e6:	49 89 d1             	mov    %rdx,%r9
+    10e9:	5e                   	pop    %rsi
+    10ea:	48 89 e2             	mov    %rsp,%rdx
+    10ed:	48 83 e4 f0          	and    $0xfffffffffffffff0,%rsp
+    10f1:	50                   	push   %rax
+    10f2:	54                   	push   %rsp
+    10f3:	45 31 c0             	xor    %r8d,%r8d
+    10f6:	31 c9                	xor    %ecx,%ecx
+    10f8:	48 8d 3d 9c 04 00 00 	lea    0x49c(%rip),%rdi        # 159b <malloc@plt+0x4cb>
+    10ff:	ff 15 d3 2e 00 00    	call   *0x2ed3(%rip)        # 3fd8 <malloc@plt+0x2f08>
+    1105:	f4                   	hlt
+    1106:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+    110d:	00 00 00 
+    1110:	48 8d 3d 01 2f 00 00 	lea    0x2f01(%rip),%rdi        # 4018 <malloc@plt+0x2f48>
+    1117:	48 8d 05 fa 2e 00 00 	lea    0x2efa(%rip),%rax        # 4018 <malloc@plt+0x2f48>
+    111e:	48 39 f8             	cmp    %rdi,%rax
+    1121:	74 15                	je     1138 <malloc@plt+0x68>
+    1123:	48 8b 05 b6 2e 00 00 	mov    0x2eb6(%rip),%rax        # 3fe0 <malloc@plt+0x2f10>
+    112a:	48 85 c0             	test   %rax,%rax
+    112d:	74 09                	je     1138 <malloc@plt+0x68>
+    112f:	ff e0                	jmp    *%rax
+    1131:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    1138:	c3                   	ret
+    1139:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    1140:	48 8d 3d d1 2e 00 00 	lea    0x2ed1(%rip),%rdi        # 4018 <malloc@plt+0x2f48>
+    1147:	48 8d 35 ca 2e 00 00 	lea    0x2eca(%rip),%rsi        # 4018 <malloc@plt+0x2f48>
+    114e:	48 29 fe             	sub    %rdi,%rsi
+    1151:	48 89 f0             	mov    %rsi,%rax
+    1154:	48 c1 ee 3f          	shr    $0x3f,%rsi
+    1158:	48 c1 f8 03          	sar    $0x3,%rax
+    115c:	48 01 c6             	add    %rax,%rsi
+    115f:	48 d1 fe             	sar    $1,%rsi
+    1162:	74 14                	je     1178 <malloc@plt+0xa8>
+    1164:	48 8b 05 85 2e 00 00 	mov    0x2e85(%rip),%rax        # 3ff0 <malloc@plt+0x2f20>
+    116b:	48 85 c0             	test   %rax,%rax
+    116e:	74 08                	je     1178 <malloc@plt+0xa8>
+    1170:	ff e0                	jmp    *%rax
+    1172:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+    1178:	c3                   	ret
+    1179:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    1180:	f3 0f 1e fa          	endbr64
+    1184:	80 3d 8d 2e 00 00 00 	cmpb   $0x0,0x2e8d(%rip)        # 4018 <malloc@plt+0x2f48>
+    118b:	75 2b                	jne    11b8 <malloc@plt+0xe8>
+    118d:	55                   	push   %rbp
+    118e:	48 83 3d 62 2e 00 00 	cmpq   $0x0,0x2e62(%rip)        # 3ff8 <malloc@plt+0x2f28>
+    1195:	00 
+    1196:	48 89 e5             	mov    %rsp,%rbp
+    1199:	74 0c                	je     11a7 <malloc@plt+0xd7>
+    119b:	48 8b 3d 66 2e 00 00 	mov    0x2e66(%rip),%rdi        # 4008 <malloc@plt+0x2f38>
+    11a2:	e8 d9 fe ff ff       	call   1080 <__cxa_finalize@plt>
+    11a7:	e8 64 ff ff ff       	call   1110 <malloc@plt+0x40>
+    11ac:	c6 05 65 2e 00 00 01 	movb   $0x1,0x2e65(%rip)        # 4018 <malloc@plt+0x2f48>
+    11b3:	5d                   	pop    %rbp
+    11b4:	c3                   	ret
+    11b5:	0f 1f 00             	nopl   (%rax)
+    11b8:	c3                   	ret
+    11b9:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    11c0:	f3 0f 1e fa          	endbr64
+    11c4:	e9 77 ff ff ff       	jmp    1140 <malloc@plt+0x70>
+    11c9:	f3 0f 1e fa          	endbr64
+    11cd:	55                   	push   %rbp
+    11ce:	48 89 e5             	mov    %rsp,%rbp
+    11d1:	48 83 ec 70          	sub    $0x70,%rsp
+    11d5:	64 48 8b 04 25 28 00 	mov    %fs:0x28,%rax
+    11dc:	00 00 
+    11de:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+    11e2:	31 c0                	xor    %eax,%eax
+    11e4:	bf 3c 00 00 00       	mov    $0x3c,%edi
+    11e9:	e8 e2 fe ff ff       	call   10d0 <malloc@plt>
+    11ee:	48 89 45 98          	mov    %rax,-0x68(%rbp)
+    11f2:	c7 45 a0 01 00 00 00 	movl   $0x1,-0x60(%rbp)
+    11f9:	c7 45 a4 02 00 00 00 	movl   $0x2,-0x5c(%rbp)
+    1200:	c7 45 a8 03 00 00 00 	movl   $0x3,-0x58(%rbp)
+    1207:	c7 45 ac 04 00 00 00 	movl   $0x4,-0x54(%rbp)
+    120e:	c7 45 b0 05 00 00 00 	movl   $0x5,-0x50(%rbp)
+    1215:	f3 0f 10 05 b7 0e 00 	movss  0xeb7(%rip),%xmm0        # 20d4 <malloc@plt+0x1004>
+    121c:	00 
+    121d:	f3 0f 11 45 c0       	movss  %xmm0,-0x40(%rbp)
+    1222:	f3 0f 10 05 ae 0e 00 	movss  0xeae(%rip),%xmm0        # 20d8 <malloc@plt+0x1008>
+    1229:	00 
+    122a:	f3 0f 11 45 c4       	movss  %xmm0,-0x3c(%rbp)
+    122f:	f3 0f 10 05 a5 0e 00 	movss  0xea5(%rip),%xmm0        # 20dc <malloc@plt+0x100c>
+    1236:	00 
+    1237:	f3 0f 11 45 c8       	movss  %xmm0,-0x38(%rbp)
+    123c:	f3 0f 10 05 9c 0e 00 	movss  0xe9c(%rip),%xmm0        # 20e0 <malloc@plt+0x1010>
+    1243:	00 
+    1244:	f3 0f 11 45 cc       	movss  %xmm0,-0x34(%rbp)
+    1249:	f3 0f 10 05 93 0e 00 	movss  0xe93(%rip),%xmm0        # 20e4 <malloc@plt+0x1014>
+    1250:	00 
+    1251:	f3 0f 11 45 d0       	movss  %xmm0,-0x30(%rbp)
+    1256:	c7 45 e0 01 00 00 00 	movl   $0x1,-0x20(%rbp)
+    125d:	c7 45 e4 00 00 00 00 	movl   $0x0,-0x1c(%rbp)
+    1264:	c7 45 e8 01 00 00 00 	movl   $0x1,-0x18(%rbp)
+    126b:	c7 45 ec 00 00 00 00 	movl   $0x0,-0x14(%rbp)
+    1272:	c7 45 f0 01 00 00 00 	movl   $0x1,-0x10(%rbp)
+    1279:	c7 45 94 00 00 00 00 	movl   $0x0,-0x6c(%rbp)
+    1280:	e9 84 00 00 00       	jmp    1309 <malloc@plt+0x239>
+    1285:	8b 45 94             	mov    -0x6c(%rbp),%eax
+    1288:	48 63 d0             	movslq %eax,%rdx
+    128b:	48 89 d0             	mov    %rdx,%rax
+    128e:	48 01 c0             	add    %rax,%rax
+    1291:	48 01 d0             	add    %rdx,%rax
+    1294:	48 c1 e0 02          	shl    $0x2,%rax
+    1298:	48 89 c2             	mov    %rax,%rdx
+    129b:	48 8b 45 98          	mov    -0x68(%rbp),%rax
+    129f:	48 01 c2             	add    %rax,%rdx
+    12a2:	8b 45 94             	mov    -0x6c(%rbp),%eax
+    12a5:	48 98                	cltq
+    12a7:	8b 44 85 a0          	mov    -0x60(%rbp,%rax,4),%eax
+    12ab:	89 02                	mov    %eax,(%rdx)
+    12ad:	8b 45 94             	mov    -0x6c(%rbp),%eax
+    12b0:	48 63 d0             	movslq %eax,%rdx
+    12b3:	48 89 d0             	mov    %rdx,%rax
+    12b6:	48 01 c0             	add    %rax,%rax
+    12b9:	48 01 d0             	add    %rdx,%rax
+    12bc:	48 c1 e0 02          	shl    $0x2,%rax
+    12c0:	48 89 c2             	mov    %rax,%rdx
+    12c3:	48 8b 45 98          	mov    -0x68(%rbp),%rax
+    12c7:	48 01 c2             	add    %rax,%rdx
+    12ca:	8b 45 94             	mov    -0x6c(%rbp),%eax
+    12cd:	48 98                	cltq
+    12cf:	f3 0f 10 44 85 c0    	movss  -0x40(%rbp,%rax,4),%xmm0
+    12d5:	f3 0f 11 42 04       	movss  %xmm0,0x4(%rdx)
+    12da:	8b 45 94             	mov    -0x6c(%rbp),%eax
+    12dd:	48 98                	cltq
+    12df:	8b 4c 85 e0          	mov    -0x20(%rbp,%rax,4),%ecx
+    12e3:	8b 45 94             	mov    -0x6c(%rbp),%eax
+    12e6:	48 63 d0             	movslq %eax,%rdx
+    12e9:	48 89 d0             	mov    %rdx,%rax
+    12ec:	48 01 c0             	add    %rax,%rax
+    12ef:	48 01 d0             	add    %rdx,%rax
+    12f2:	48 c1 e0 02          	shl    $0x2,%rax
+    12f6:	48 89 c2             	mov    %rax,%rdx
+    12f9:	48 8b 45 98          	mov    -0x68(%rbp),%rax
+    12fd:	48 01 d0             	add    %rdx,%rax
+    1300:	89 ca                	mov    %ecx,%edx
+    1302:	89 50 08             	mov    %edx,0x8(%rax)
+    1305:	83 45 94 01          	addl   $0x1,-0x6c(%rbp)
+    1309:	83 7d 94 04          	cmpl   $0x4,-0x6c(%rbp)
+    130d:	0f 8e 72 ff ff ff    	jle    1285 <malloc@plt+0x1b5>
+    1313:	48 8b 45 98          	mov    -0x68(%rbp),%rax
+    1317:	48 8b 55 f8          	mov    -0x8(%rbp),%rdx
+    131b:	64 48 2b 14 25 28 00 	sub    %fs:0x28,%rdx
+    1322:	00 00 
+    1324:	74 05                	je     132b <malloc@plt+0x25b>
+    1326:	e8 85 fd ff ff       	call   10b0 <__stack_chk_fail@plt>
+    132b:	c9                   	leave
+    132c:	c3                   	ret
+    132d:	f3 0f 1e fa          	endbr64
+    1331:	55                   	push   %rbp
+    1332:	48 89 e5             	mov    %rsp,%rbp
+    1335:	48 89 7d e8          	mov    %rdi,-0x18(%rbp)
+    1339:	48 89 75 e0          	mov    %rsi,-0x20(%rbp)
+    133d:	48 89 55 d8          	mov    %rdx,-0x28(%rbp)
+    1341:	48 89 4d d0          	mov    %rcx,-0x30(%rbp)
+    1345:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    1349:	66 0f ef c0          	pxor   %xmm0,%xmm0
+    134d:	f2 0f 11 00          	movsd  %xmm0,(%rax)
+    1351:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+    1355:	66 0f ef c0          	pxor   %xmm0,%xmm0
+    1359:	f2 0f 11 00          	movsd  %xmm0,(%rax)
+    135d:	c7 45 fc 00 00 00 00 	movl   $0x0,-0x4(%rbp)
+    1364:	e9 9f 00 00 00       	jmp    1408 <malloc@plt+0x338>
+    1369:	8b 45 fc             	mov    -0x4(%rbp),%eax
+    136c:	48 63 d0             	movslq %eax,%rdx
+    136f:	48 89 d0             	mov    %rdx,%rax
+    1372:	48 01 c0             	add    %rax,%rax
+    1375:	48 01 d0             	add    %rdx,%rax
+    1378:	48 c1 e0 02          	shl    $0x2,%rax
+    137c:	48 89 c2             	mov    %rax,%rdx
+    137f:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+    1383:	48 01 d0             	add    %rdx,%rax
+    1386:	8b 40 08             	mov    0x8(%rax),%eax
+    1389:	83 f8 01             	cmp    $0x1,%eax
+    138c:	75 3c                	jne    13ca <malloc@plt+0x2fa>
+    138e:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    1392:	f2 0f 10 08          	movsd  (%rax),%xmm1
+    1396:	8b 45 fc             	mov    -0x4(%rbp),%eax
+    1399:	48 63 d0             	movslq %eax,%rdx
+    139c:	48 89 d0             	mov    %rdx,%rax
+    139f:	48 01 c0             	add    %rax,%rax
+    13a2:	48 01 d0             	add    %rdx,%rax
+    13a5:	48 c1 e0 02          	shl    $0x2,%rax
+    13a9:	48 89 c2             	mov    %rax,%rdx
+    13ac:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+    13b0:	48 01 d0             	add    %rdx,%rax
+    13b3:	f3 0f 10 40 04       	movss  0x4(%rax),%xmm0
+    13b8:	f3 0f 5a c0          	cvtss2sd %xmm0,%xmm0
+    13bc:	f2 0f 58 c1          	addsd  %xmm1,%xmm0
+    13c0:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    13c4:	f2 0f 11 00          	movsd  %xmm0,(%rax)
+    13c8:	eb 3a                	jmp    1404 <malloc@plt+0x334>
+    13ca:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+    13ce:	f2 0f 10 08          	movsd  (%rax),%xmm1
+    13d2:	8b 45 fc             	mov    -0x4(%rbp),%eax
+    13d5:	48 63 d0             	movslq %eax,%rdx
+    13d8:	48 89 d0             	mov    %rdx,%rax
+    13db:	48 01 c0             	add    %rax,%rax
+    13de:	48 01 d0             	add    %rdx,%rax
+    13e1:	48 c1 e0 02          	shl    $0x2,%rax
+    13e5:	48 89 c2             	mov    %rax,%rdx
+    13e8:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+    13ec:	48 01 d0             	add    %rdx,%rax
+    13ef:	f3 0f 10 40 04       	movss  0x4(%rax),%xmm0
+    13f4:	f3 0f 5a c0          	cvtss2sd %xmm0,%xmm0
+    13f8:	f2 0f 58 c1          	addsd  %xmm1,%xmm0
+    13fc:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+    1400:	f2 0f 11 00          	movsd  %xmm0,(%rax)
+    1404:	83 45 fc 01          	addl   $0x1,-0x4(%rbp)
+    1408:	83 7d fc 04          	cmpl   $0x4,-0x4(%rbp)
+    140c:	0f 8e 57 ff ff ff    	jle    1369 <malloc@plt+0x299>
+    1412:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    1416:	f2 0f 10 08          	movsd  (%rax),%xmm1
+    141a:	f2 0f 10 05 ee 2b 00 	movsd  0x2bee(%rip),%xmm0        # 4010 <malloc@plt+0x2f40>
+    1421:	00 
+    1422:	f2 0f 58 c1          	addsd  %xmm1,%xmm0
+    1426:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+    142a:	f2 0f 10 08          	movsd  (%rax),%xmm1
+    142e:	f2 0f 5c c1          	subsd  %xmm1,%xmm0
+    1432:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+    1436:	f2 0f 11 00          	movsd  %xmm0,(%rax)
+    143a:	90                   	nop
+    143b:	5d                   	pop    %rbp
+    143c:	c3                   	ret
+    143d:	f3 0f 1e fa          	endbr64
+    1441:	55                   	push   %rbp
+    1442:	48 89 e5             	mov    %rsp,%rbp
+    1445:	48 83 ec 30          	sub    $0x30,%rsp
+    1449:	48 89 7d e8          	mov    %rdi,-0x18(%rbp)
+    144d:	f2 0f 11 45 e0       	movsd  %xmm0,-0x20(%rbp)
+    1452:	f2 0f 11 4d d8       	movsd  %xmm1,-0x28(%rbp)
+    1457:	f2 0f 11 55 d0       	movsd  %xmm2,-0x30(%rbp)
+    145c:	48 8d 05 a5 0b 00 00 	lea    0xba5(%rip),%rax        # 2008 <malloc@plt+0xf38>
+    1463:	48 89 c7             	mov    %rax,%rdi
+    1466:	e8 35 fc ff ff       	call   10a0 <puts@plt>
+    146b:	48 8d 05 b1 0b 00 00 	lea    0xbb1(%rip),%rax        # 2023 <malloc@plt+0xf53>
+    1472:	48 89 c7             	mov    %rax,%rdi
+    1475:	e8 26 fc ff ff       	call   10a0 <puts@plt>
+    147a:	c7 45 fc 00 00 00 00 	movl   $0x0,-0x4(%rbp)
+    1481:	e9 a2 00 00 00       	jmp    1528 <malloc@plt+0x458>
+    1486:	8b 45 fc             	mov    -0x4(%rbp),%eax
+    1489:	48 63 d0             	movslq %eax,%rdx
+    148c:	48 89 d0             	mov    %rdx,%rax
+    148f:	48 01 c0             	add    %rax,%rax
+    1492:	48 01 d0             	add    %rdx,%rax
+    1495:	48 c1 e0 02          	shl    $0x2,%rax
+    1499:	48 89 c2             	mov    %rax,%rdx
+    149c:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+    14a0:	48 01 d0             	add    %rdx,%rax
+    14a3:	8b 40 08             	mov    0x8(%rax),%eax
+    14a6:	83 f8 01             	cmp    $0x1,%eax
+    14a9:	75 09                	jne    14b4 <malloc@plt+0x3e4>
+    14ab:	48 8d 15 8d 0b 00 00 	lea    0xb8d(%rip),%rdx        # 203f <malloc@plt+0xf6f>
+    14b2:	eb 07                	jmp    14bb <malloc@plt+0x3eb>
+    14b4:	48 8d 15 8c 0b 00 00 	lea    0xb8c(%rip),%rdx        # 2047 <malloc@plt+0xf77>
+    14bb:	8b 45 fc             	mov    -0x4(%rbp),%eax
+    14be:	48 63 c8             	movslq %eax,%rcx
+    14c1:	48 89 c8             	mov    %rcx,%rax
+    14c4:	48 01 c0             	add    %rax,%rax
+    14c7:	48 01 c8             	add    %rcx,%rax
+    14ca:	48 c1 e0 02          	shl    $0x2,%rax
+    14ce:	48 89 c1             	mov    %rax,%rcx
+    14d1:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+    14d5:	48 01 c8             	add    %rcx,%rax
+    14d8:	f3 0f 10 40 04       	movss  0x4(%rax),%xmm0
+    14dd:	66 0f ef db          	pxor   %xmm3,%xmm3
+    14e1:	f3 0f 5a d8          	cvtss2sd %xmm0,%xmm3
+    14e5:	66 48 0f 7e de       	movq   %xmm3,%rsi
+    14ea:	8b 45 fc             	mov    -0x4(%rbp),%eax
+    14ed:	48 63 c8             	movslq %eax,%rcx
+    14f0:	48 89 c8             	mov    %rcx,%rax
+    14f3:	48 01 c0             	add    %rax,%rax
+    14f6:	48 01 c8             	add    %rcx,%rax
+    14f9:	48 c1 e0 02          	shl    $0x2,%rax
+    14fd:	48 89 c1             	mov    %rax,%rcx
+    1500:	48 8b 45 e8          	mov    -0x18(%rbp),%rax
+    1504:	48 01 c8             	add    %rcx,%rax
+    1507:	8b 00                	mov    (%rax),%eax
+    1509:	48 8d 0d 48 0b 00 00 	lea    0xb48(%rip),%rcx        # 2058 <malloc@plt+0xf88>
+    1510:	66 48 0f 6e c6       	movq   %rsi,%xmm0
+    1515:	89 c6                	mov    %eax,%esi
+    1517:	48 89 cf             	mov    %rcx,%rdi
+    151a:	b8 01 00 00 00       	mov    $0x1,%eax
+    151f:	e8 9c fb ff ff       	call   10c0 <printf@plt>
+    1524:	83 45 fc 01          	addl   $0x1,-0x4(%rbp)
+    1528:	83 7d fc 04          	cmpl   $0x4,-0x4(%rbp)
+    152c:	0f 8e 54 ff ff ff    	jle    1486 <malloc@plt+0x3b6>
+    1532:	48 8d 05 3f 0b 00 00 	lea    0xb3f(%rip),%rax        # 2078 <malloc@plt+0xfa8>
+    1539:	48 89 c7             	mov    %rax,%rdi
+    153c:	e8 5f fb ff ff       	call   10a0 <puts@plt>
+    1541:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    1545:	48 8d 15 44 0b 00 00 	lea    0xb44(%rip),%rdx        # 2090 <malloc@plt+0xfc0>
+    154c:	66 48 0f 6e c0       	movq   %rax,%xmm0
+    1551:	48 89 d7             	mov    %rdx,%rdi
+    1554:	b8 01 00 00 00       	mov    $0x1,%eax
+    1559:	e8 62 fb ff ff       	call   10c0 <printf@plt>
+    155e:	48 8b 45 d8          	mov    -0x28(%rbp),%rax
+    1562:	48 8d 15 3d 0b 00 00 	lea    0xb3d(%rip),%rdx        # 20a6 <malloc@plt+0xfd6>
+    1569:	66 48 0f 6e c0       	movq   %rax,%xmm0
+    156e:	48 89 d7             	mov    %rdx,%rdi
+    1571:	b8 01 00 00 00       	mov    $0x1,%eax
+    1576:	e8 45 fb ff ff       	call   10c0 <printf@plt>
+    157b:	48 8b 45 d0          	mov    -0x30(%rbp),%rax
+    157f:	48 8d 15 39 0b 00 00 	lea    0xb39(%rip),%rdx        # 20bf <malloc@plt+0xfef>
+    1586:	66 48 0f 6e c0       	movq   %rax,%xmm0
+    158b:	48 89 d7             	mov    %rdx,%rdi
+    158e:	b8 01 00 00 00       	mov    $0x1,%eax
+    1593:	e8 28 fb ff ff       	call   10c0 <printf@plt>
+    1598:	90                   	nop
+    1599:	c9                   	leave
+    159a:	c3                   	ret
+    159b:	f3 0f 1e fa          	endbr64
+    159f:	55                   	push   %rbp
+    15a0:	48 89 e5             	mov    %rsp,%rbp
+    15a3:	48 83 ec 30          	sub    $0x30,%rsp
+    15a7:	64 48 8b 04 25 28 00 	mov    %fs:0x28,%rax
+    15ae:	00 00 
+    15b0:	48 89 45 f8          	mov    %rax,-0x8(%rbp)
+    15b4:	31 c0                	xor    %eax,%eax
+    15b6:	e8 0e fc ff ff       	call   11c9 <malloc@plt+0xf9>
+    15bb:	48 89 45 f0          	mov    %rax,-0x10(%rbp)
+    15bf:	48 8d 4d e8          	lea    -0x18(%rbp),%rcx
+    15c3:	48 8d 55 e0          	lea    -0x20(%rbp),%rdx
+    15c7:	48 8d 75 d8          	lea    -0x28(%rbp),%rsi
+    15cb:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+    15cf:	48 89 c7             	mov    %rax,%rdi
+    15d2:	e8 56 fd ff ff       	call   132d <malloc@plt+0x25d>
+    15d7:	f2 0f 10 4d e8       	movsd  -0x18(%rbp),%xmm1
+    15dc:	f2 0f 10 45 e0       	movsd  -0x20(%rbp),%xmm0
+    15e1:	48 8b 55 d8          	mov    -0x28(%rbp),%rdx
+    15e5:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+    15e9:	66 0f 28 d1          	movapd %xmm1,%xmm2
+    15ed:	66 0f 28 c8          	movapd %xmm0,%xmm1
+    15f1:	66 48 0f 6e c2       	movq   %rdx,%xmm0
+    15f6:	48 89 c7             	mov    %rax,%rdi
+    15f9:	e8 3f fe ff ff       	call   143d <malloc@plt+0x36d>
+    15fe:	48 8b 45 f0          	mov    -0x10(%rbp),%rax
+    1602:	48 89 c7             	mov    %rax,%rdi
+    1605:	e8 86 fa ff ff       	call   1090 <free@plt>
+    160a:	b8 00 00 00 00       	mov    $0x0,%eax
+    160f:	48 8b 55 f8          	mov    -0x8(%rbp),%rdx
+    1613:	64 48 2b 14 25 28 00 	sub    %fs:0x28,%rdx
+    161a:	00 00 
+    161c:	74 05                	je     1623 <malloc@plt+0x553>
+    161e:	e8 8d fa ff ff       	call   10b0 <__stack_chk_fail@plt>
+    1623:	c9                   	leave
+    1624:	c3                   	ret
+
+Disassembly of section .fini:
+
+0000000000001628 <.fini>:
+    1628:	f3 0f 1e fa          	endbr64
+    162c:	48 83 ec 08          	sub    $0x8,%rsp
+    1630:	48 83 c4 08          	add    $0x8,%rsp
+    1634:	c3                   	ret

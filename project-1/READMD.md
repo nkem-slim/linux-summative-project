@@ -1,0 +1,171 @@
+# Explanation for the project 1 outputs with screenshots
+
+### Part B - Q1: Architecture, ELF Type, Entry Point
+
+![readelf -h output](screenshots/readelf-h.png)
+
+**Architecture:** Advanced Micro Devices X86-64 (x86-64 / AMD64).
+
+**ELF Type:** DYN (Position-Independent Executable). GCC builds PIE binaries by default, so the kernel loads this file at a randomized base address (ASLR); every address in the headers is an offset, not a final runtime address.
+
+**Entry point:** 0x10e0. This is NOT main() - it is _start, the small startup routine linked in from crt1.o. _start sets up the initial stack/registers and calls __libc_start_main(), which in turn calls main().
+
+
+### Part B - Q2: Section Purposes
+
+### Screenshots (I split it into two because the output could not contain in 1 screenshot)
+![readelf -S output](screenshots/readelf-S-0.png)
+![readelf -S output](screenshots/readelf-S-1.png)
+
+**.text** (addr 0x10e0, size 0x545) - holds the actual compiled machine instructions: _start, main(), create_transaction(), process_transactions(), print_report(), and the startup/library glue code. Flags AX = allocated + executable.
+
+**.data** (addr 0x4000, size 0x18) - holds initialized global/static variables whose value is not zero, e.g. our global `starting_balance = 100000.00`. Flags WA = writable + allocated, stored in the file.
+
+**.bss** (addr 0x4018, size 0x8) - reserved space for uninitialized/zero-initialized global or static variables. Type NOBITS means it takes no actual space in the file on disk, the loader just zero-fills this memory at runtime. (Our program has no zero-initialized globals, so this is small/unused space from the C runtime itself.)
+
+**.plt** (addr 0x1020, size 0x10) + **.plt.sec** (addr 0x1090, size 0x50)
+- Procedure Linkage Table. Small stub routines used to call functions that live in shared libraries (printf, malloc, free). Each external call first jumps through a .plt stub.
+
+**.got** (addr 0x3f98, size 0x68) - Global Offset Table. Holds the real runtime addresses of external functions/variables, filled in by the dynamic linker (ld.so) either at load time or on first call (lazy binding). The .plt stub jumps through the matching .got entry to reach the real function.
+
+
+### Part B - Q3: Static vs Dynamic Linking
+
+![file and readelf -d output](screenshots/readelf-d.png)
+
+The executable is **dynamically linked**.
+
+Evidence:
+- `file program` reports "dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2" - a statically linked binary would have no interpreter line at all.
+- `readelf -d program` shows a Dynamic section with a `NEEDED` entry for `libc.so.6`, meaning the program depends on the C standard library being resolved at load time by the dynamic linker (ld.so), rather than having libc's code copied into the executable itself.
+- Entries like `PLTGOT`, `JMPREL`, and `RELA` are only present in dynamically linked binaries - they tell ld.so how to patch the .got table with real addresses for functions like printf() and malloc() which live inside libc.so.6.
+- `FLAGS_1: NOW PIE` confirms it is also a Position-Independent Executable (matches the DYN type from Q1) with BIND_NOW, meaning all symbols are resolved immediately at program startup rather than lazily on first call.
+
+
+### Part B - Q4: Reconstructing main() and the Three Functions
+
+## Full disassembly can be found here: [objdump-d.txt](objdump-d.txt)
+
+The binary is stripped, so objdump shows no function names - only addresses. Each function body starts right after an `endbr64` instruction. By tracing register usage, calls, and constants, the four functions can be matched back to the source as follows.
+
+----
+
+**Function at 0x11c9 - 0x132c = create_transaction()**
+\`\`\`
+call   10d0 <malloc@plt>        # malloc(0x3c) = malloc(60) = 5 * sizeof(Transaction)
+movl   $0x1 ... $0x5            # local ids[] = {1,2,3,4,5}
+movss  0x20d4(%rip),%xmm0 ...   # local amounts[] loaded from .rodata floats
+movl   $0x1 / $0x0 ...          # local types[] = {1,0,1,0,1} (DEPOSIT=1, WITHDRAWAL=0)
+cmpl   $0x4,-0x6c(%rbp)
+jle    1285                     # loop i = 0..4, copies id/amount/type into malloc'd array
+\`\`\`
+Reconstructed: allocates memory for 5 transactions, fills them with sample id/amount/type values in a loop, returns the pointer.
+
+----
+
+**Function at 0x132d - 0x143c = process_transactions()**
+\`\`\`
+mov %rdi,-0x18(%rbp)   # param 1: Transaction *transactions
+mov %rsi,-0x20(%rbp)   # param 2: double *total_deposits
+mov %rdx,-0x28(%rbp)   # param 3: double *total_withdrawals
+mov %rcx,-0x30(%rbp)   # param 4: double *final_balance
+pxor %xmm0,%xmm0 ; movsd %xmm0,(...)   # *total_deposits = 0, *total_withdrawals = 0
+mov 0x8(%rax),%eax
+cmp $0x1,%eax
+jne 13ca                # if (transaction_type == DEPOSIT) ... else ...
+addsd ...                # accumulate amount into total_deposits or total_withdrawals
+addsd / subsd ...        # *final_balance = starting_balance + deposits - withdrawals
+\`\`\`
+Reconstructed: loops through all 5 transactions, separates deposits from withdrawals with a conditional, totals them, and computes final balance.
+
+----
+
+**Function at 0x143d - 0x159a = print_report()**
+\`\`\`
+call 10a0 <puts@plt>     # puts("Transaction Report Display"), puts("---...")
+cmp $0x1,%eax ; jne 14b4  # picks "Deposit" vs "Withdrawal" label per transaction
+call 10c0 <printf@plt>   # printf("ID: %d, Amount: %.2f, Type: %s\n", ...)
+call 10a0 <puts@plt>     # separator line
+call 10c0 <printf@plt>   # x3: Total Deposits / Total Withdrawals / Final balance
+\`\`\`
+Reconstructed: prints each transaction's id/amount/type, then prints the totals and final balance.
+
+----
+
+**Function at 0x159b - 0x1624 = main()**
+\`\`\`
+call 11c9 <...>          # transactions = create_transaction()
+call 132d <...>          # process_transactions(transactions, &deposits, &withdrawals, &balance)
+call 143d <...>          # print_report(transactions, deposits, withdrawals, balance)
+call 1090 <free@plt>     # free(transactions)
+mov $0x0,%eax ; ret       # return 0
+\`\`\`
+Reconstructed: calls the three functions in sequence, frees the memory, and returns 0.
+
+
+### Part B - Q5: One Conditional Branch and One Loop
+
+**Loop — inside create_transaction(), addresses 0x1305-0x130d**
+\`\`\`
+1305:  83 45 94 01             addl   $0x1,-0x6c(%rbp)     # i++
+1309:  83 7d 94 04             cmpl   $0x4,-0x6c(%rbp)     # compare i to 4
+130d:  0f 8e 72 ff ff ff       jle    1285                 # if i <= 4, jump back to 1285 (loop body)
+\`\`\`
+The local variable at `-0x6c(%rbp)` is the loop counter `i`. It is incremented by 1, then compared against `4`. `jle` ("jump if less or equal") jumps back to address `0x1285`, the top of the loop body, as long as `i <= 4`. Since the counter starts at 0 (set earlier with `movl $0x0,-0x6c(%rbp)`), this executes the loop body for i = 0,1,2,3,4 - exactly 5 iterations. This is the compiled form of:
+\`\`\`c
+for (i = 0; i < NUM_TRANSACTIONS; i++)
+\`\`\`
+(the compiler rewrote `i < 5` as `i <= 4`, an equivalent, slightly cheaper comparison for signed integers).
+
+**Conditional branch — inside process_transactions(), addresses 0x1386-0x138c**
+\`\`\`
+1386:  8b 40 08                mov    0x8(%rax),%eax       # load transaction_type (struct offset 8)
+1389:  83 f8 01                cmp    $0x1,%eax            # compare to 1 (DEPOSIT)
+138c:  75 3c                   jne    13ca                 # if not equal, jump to the withdrawal branch
+\`\`\`
+`%rax` holds the address of the current `Transaction` element. `0x8(%rax)` reads the `transaction_type` field (offset 8 because `id` and `amount` each take 4 bytes before it). It is compared against `1`, the integer value of the enum constant `DEPOSIT`. `jne` ("jump if not equal") skips to address `0x13ca` - the `else` branch that adds to `total_withdrawals` - whenever the type is `WITHDRAWAL` (0). If the comparison is equal, execution falls through to the next instructions, which add the amount to `total_deposits`. This is the compiled form of:
+\`\`\`c
+if (transactions[i].transaction_type == DEPOSIT) {
+    *total_deposits += transactions[i].amount;
+} else {
+    *total_withdrawals += transactions[i].amount;
+}
+\`\`\`
+
+
+### Part B - Q6: How printf() and malloc() Are Reached via Dynamic Linking
+
+printf() and malloc() are not compiled into this executable - they live inside `libc.so.6` (confirmed by the `NEEDED` entry in `readelf -d`, Q3).
+The compiler/linker instead generates small stub routines for each external function, and the dynamic linker (`ld-linux-x86-64.so.2`, the interpreter from Q3) fills in their real addresses.
+
+**Call sites in .text:**
+\`\`\`
+11e9:  e8 e2 fe ff ff   call   10d0 <malloc@plt>
+151f:  e8 9c fb ff ff   call   10c0 <printf@plt>
+\`\`\`
+Instead of calling `libc` directly, `create_transaction()` and `print_report()` call a local stub at `0x10d0` / `0x10c0` in the `.plt.sec` section.
+
+**The stubs themselves:**
+\`\`\`
+00000000000010c0 <printf@plt>:
+    10c0:  f3 0f 1e fa   endbr64
+    10c4:  ff 25 fe 2e 00 00   jmp *0x2efe(%rip)   # 3fc8 (GOT entry)
+
+00000000000010d0 <malloc@plt>:
+    10d0:  f3 0f 1e fa   endbr64
+    10d4:  ff 25 f6 2e 00 00   jmp *0x2ef6(%rip)   # 3fd0 (GOT entry)
+\`\`\`
+Each stub does one thing: jump indirectly through its own slot in the Global Offset Table (`.got`, base `0x3f98` per `readelf -d`'s `PLTGOT`
+entry). That GOT slot holds the real, resolved address of `printf`/`malloc` inside `libc.so.6` once mapped into memory.
+
+**Who fills in the GOT:** `readelf -d` showed:
+\`\`\`
+(FLAGS)      BIND_NOW
+(FLAGS_1)    Flags: NOW PIE
+\`\`\`
+`BIND_NOW` means this binary uses *eager* binding (also called full RELRO): the dynamic linker resolves every GOT entry for every external symbol immediately at program startup, before `main()` runs - using the relocation entries listed under `JMPREL`/`RELA` in the dynamic section.
+This is why each `.plt.sec` stub is just a direct `jmp` through the GOT, with no fallback call to a lazy-resolver routine.
+
+(Without `BIND_NOW`, GCC's default is *lazy* binding: the first call to a function like `printf` would jump to a resolver in `.plt[0]`, which calls into `ld.so` to look up the symbol and patch the GOT entry; every call after that first one jumps straight to the resolved address. The older-style stubs with `push $n; jmp 1020` seen in the plain `.plt` section at `0x1020` are the lazy-binding form - unused at runtime here because `BIND_NOW` forces eager resolution instead.)
+
+In short: `.text` -> `.plt.sec` stub -> `.got` entry -> real function in `libc.so.6`, with the address in `.got` supplied by `ld.so` using the relocation metadata (`JMPREL`, `RELA`, `PLTGOT`) from the dynamic section.
