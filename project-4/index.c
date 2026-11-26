@@ -143,4 +143,31 @@ void* consume_reservations(void* arg)
     return NULL;
 }
 
-//
+// monitoring thread: reports system statistics every few seconds
+void* monitor_reservations(void* arg)
+{
+    int done;
+    do
+    {
+        sleep(MONITOR_INTERVAL);
+
+        // lock before reading any shared statistic or queue size
+        pthread_mutex_lock(&shared_mutex);
+
+        printf("\nMonitor: submitted: %d, processed: %d, approved: %d, rejected: %d, queue size: %d\n\n", total_submitted, total_processed, total_approved, total_rejected, queue_count);
+
+        done = all_done;
+
+        pthread_mutex_unlock(&shared_mutex);
+    }
+    while(!done);
+
+    return NULL;
+}
+
+
+int main()
+{
+
+    return 0;
+}
