@@ -84,3 +84,63 @@ void* produce_reservation(void* arg)
 
     return NULL;
 }
+
+// consumer thread: removes requests from the queue and approved/rejects them
+void* consume_reservations(void* arg)
+{
+    int i;
+    for(i = 1;i<= TOTAL_RESERVATIONS; i++)
+    {
+        pthread_mutex_lock(&shared_mutex);
+
+        // wait here while the queue is empty, releasing the mutex until signalled
+        while(queue_count == 0)
+        {
+            printf("Staff: queue empty, waiting for a reservation request\n");
+            pthread_cond_wait(&queue_not_empty, &shared_mutex);
+        }
+
+        // remove from the circular buffer
+        Reservation request = queue[queue_front];
+        queue_front = (queue_front + 1) % QUEUE_CAPACITY;
+        queue_count--;
+
+        printf("Staff: pciked up reservation %d for book %d (queue size: %d)\n", request.reservation_id, request.book_id, queue_count);
+
+    // wake up a producer that may be waiting on a full queue
+    pthread_cond_signal(&queue_not_full);
+
+    pthread_mutex_unlock(&shared_mutex);
+
+    // simulate the time it takes staff to process a reservation done outside the lock so submission is not blocked while processing
+    sleep(CONSUME_DELAY);
+
+    // even book ids are available, odd book ids are not
+    int approved = (request.book_id % 2 == 0);
+
+    pthread_mutex_lock(&shared_mutex);
+
+    total_processed++;
+    if(approved)
+    {
+        total_approved++;
+        printf("Staff: reservation with ID %d APPROVED (book %d is available)\n", request.reservation_id, request.book_id);
+    } else
+    {
+        total_rejected++;
+        printf("Staff: reservation with ID %d is REJECTED (book %d is unavailable)\n", request.reservation_id, request.book_id);
+    }
+
+    // last reservation processed, tell the monitor it can stop now :)
+    if(total_processed == TOTAL_RESERVATIONS)
+    {
+        all_done = 1;
+    }
+
+    pthread_mutex_unlock(&shared_mutex);
+    }
+
+    return NULL;
+}
+
+//
