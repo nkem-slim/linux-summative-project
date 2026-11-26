@@ -1,4 +1,3 @@
-#include <bits/pthreadtypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
@@ -46,7 +45,7 @@ void* consume_reservations(void* arg);
 void* monitor_reservations(void* arg);
 
 // produce thread: generates reservation requests and places them in the queue
-void* produce_reservation(void* arg)
+void* produce_reservations(void* arg)
 {
     int i;
     for(i = 1;i<= TOTAL_RESERVATIONS; i++)
