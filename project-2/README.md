@@ -68,11 +68,9 @@ The screenshot shows, in order:
 
 **Control flow and arithmetic** - the buffer scan and the per-character digit loop are both implemented with explicit compare/jump pairs (`cmp`/`jl`/`jg`/`jge`/`jne`/`je`). Conditional branches distinguish digit vs. non-digit characters, in-range vs. out-of-range values, and first-valid-measurement vs. subsequent measurements (for seeding `min`/`max`). Arithmetic instructions (`imul`, `add`, `sub`, `div`, `neg`) handle ASCII-to-integer conversion, sum accumulation, and min/max comparisons.
 
-**Output and program termination** - the six result lines are printed with a small set of reusable helpers (`print_string`, `print_number`, `print_newline`).
-If no valid measurements were found (`valid_count == 0`), `Minimum`/`Maximum` print `N/A` instead of a number. The program exits cleanly via the `exit` syscall with status 0 on success, or status 1 after printing an error message if the file could not be opened or read.
+**Output and program termination** - the six result lines are printed with a small set of reusable helpers (`print_string`, `print_number`, `print_newline`). If no valid measurements were found (`valid_count == 0`), `Minimum`/`Maximum` print `N/A` instead of a number. The program exits cleanly via the `exit` syscall with status 0 on success, or status 1 after printing an error message if the file could not be opened or read.
 
-**Code documentation** - every instruction block in `sensor_readings.asm` has an inline comment explaining what it does (file I/O, line/record extraction, digit
-conversion, range validation, statistics updates, and printing).
+**Code documentation** - every instruction block in `sensor_readings.asm` has an inline comment explaining what it does (file I/O, line/record extraction, digit conversion, range validation, statistics updates, and printing).
 
 ## Debugging note (for the report)
 
