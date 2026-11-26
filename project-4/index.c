@@ -168,6 +168,29 @@ void* monitor_reservations(void* arg)
 
 int main()
 {
+    pthread_t producer_thread, consumer_thread, monitor_thread;
+
+    // seed random book id generation
+    srand(time(NULL));
+
+    pthread_create(&producer_thread, NULL, produce_reservations, NULL);
+    pthread_create(&consumer_thread, NULL, consume_reservations, NULL);
+    pthread_create(&monitor_thread, NULL, monitor_reservations, NULL);
+
+    // wait for producer and consumer to finish all 15 reservations
+    pthread_join(producer_thread, NULL);
+    pthread_join(consumer_thread, NULL);
+    // monitor exits on its own once all done is set, join to clean up
+    pthread_join(monitor_thread, NULL);
+
+    printf("\nAll %d reservations have been processed. Final report:\n", TOTAL_RESERVATIONS);
+    printf("Submitted: %d, Processed: %d. Approved: %d, Rejected: %d\n", total_submitted, total_processed, total_approved, total_rejected);
+
+    // release synchronisation resources
+    pthread_mutex_destroy(&shared_mutex);
+    pthread_cond_destroy(&queue_not_empty);
+    pthread_cond_destroy(&queue_not_full);
+
 
     return 0;
 }
